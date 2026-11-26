@@ -34,6 +34,7 @@ pre{white-space:pre-wrap;background:var(--card);border-radius:16px;padding:14px;
 #sb{display:flex;gap:8px}#sb input{flex:1;min-width:0}#fv{flex:none;width:50px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:24px}#fv.on{background:#f5a524}
 .star{width:38px;height:38px;border:0;background:none;font-size:24px;color:var(--mu);flex:none}.star.f{color:#f5a524}
 .q .qi{width:62px;text-align:center;padding:8px 4px;font-weight:800;font-size:18px;border-radius:12px;box-shadow:none;border:1.5px solid var(--bd)}
+select{width:100%;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:16px system-ui}.lbl{font-weight:700;margin:14px 0 6px;display:block}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav div{display:flex;max-width:640px;margin:0 auto}
 nav button{flex:1;border:0;background:none;color:var(--mu);font:600 12px system-ui;padding:6px 0;position:relative}
@@ -65,7 +66,8 @@ nav button span{display:block;font-size:22px;line-height:1.1}nav button.on{color
 </section>
 <section id="ord" hidden>
 <div id="olist"></div>
-<input id="ph" type="tel" placeholder="Numero WhatsApp (es. 39333…) — facoltativo" style="margin-top:6px">
+<label class="lbl" for="dest">Invia a</label><select id="dest"></select>
+<details style="margin-top:10px"><summary>Gestisci contatti</summary><div class="g"><input id="cn" placeholder="Nome (es. Ufficio BFT)"><input id="ct" type="tel" placeholder="Numero (es. 3331234567)"><button class="btn" id="cadd" style="margin:0">Salva contatto</button><div id="clist"></div></div></details>
 <textarea id="note" rows="2" placeholder="Note per l’ordine (facoltativo)" style="margin-top:10px"></textarea>
 <pre id="prev" style="margin-top:10px"></pre>
 <button class="btn wa" id="wa">Invia su WhatsApp</button>
@@ -101,7 +103,7 @@ function start(){
 const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const col=collection(db,"ricambi");
-let parts=[],sel={},note="",phone=ld("bft_phone",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
+let parts=[],sel={},note="",contacts=[],dest=ld("bft_dest",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
 const idOf=c=>c.trim().toUpperCase().replace(/\//g,"_");
 const fail=e=>toast("Errore: "+(e.code||e.message));
 const who=()=>$("#who").value.trim()||(auth.currentUser&&auth.currentUser.email)||"?";
@@ -112,7 +114,8 @@ onAuthStateChanged(auth,u=>{
   if(u&&!un.length)un=[
     onSnapshot(col,s=>{parts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.s?1:0)-(a.s?1:0)||a.c.localeCompare(b.c,"it",{numeric:true}));renderCat();if(cur==="ord")renderOrd()},fail),
     onSnapshot(collection(db,"daordinare"),s=>{sel={};s.docs.forEach(d=>{sel[d.id]=d.data().n});renderCat();if(cur==="ord")renderOrd()},fail),
-    onSnapshot(doc(db,"config","ordine"),s=>{const n=(s.data()||{}).note||"";if(n!==note){note=n;if(document.activeElement!==$("#note"))$("#note").value=n;if(cur==="ord")$("#prev").textContent=msg()}},fail)];
+    onSnapshot(doc(db,"config","ordine"),s=>{const n=(s.data()||{}).note||"";if(n!==note){note=n;if(document.activeElement!==$("#note"))$("#note").value=n;if(cur==="ord")$("#prev").textContent=msg()}},fail),
+    onSnapshot(collection(db,"contatti"),s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","it"));renderDest()},fail)];
   if(!u&&un.length){un.forEach(f=>f());un=[];if(uO){uO();uO=null}}
 });
 $("#go").onclick=async()=>{$("#err").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#err").textContent="Accesso non riuscito ("+e.code+")"}};
@@ -137,7 +140,7 @@ function renderOrd(){
   $("#olist").innerHTML=it.length?it.map(p=>`<div class="row"><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><div class="q"><button data-m="${esc(p.id)}">−</button><input class="qi" type="number" inputmode="numeric" min="0" data-n="${esc(p.id)}" value="${sel[p.id]}"><button data-p="${esc(p.id)}">+</button></div></div>`).join(""):`<div class="mu">Nessun ricambio da ordinare.<br>Spunta i ricambi dal magazzino.</div>`;
   $("#prev").textContent=it.length?msg():"";
   ["#prev","#wa","#pdf","#shr","#cp","#clr"].forEach(s=>$(s).hidden=!it.length);
-  $("#ph").value=phone;if(document.activeElement!==$("#note"))$("#note").value=note;count();
+  renderDest();if(document.activeElement!==$("#note"))$("#note").value=note;count();
 }
 const fd=t=>new Date(t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 function renderReg(){
@@ -181,6 +184,18 @@ $("#ed").onclick=()=>{edit=!edit;$("#ed").textContent="Modalità elimina: "+(edi
 let ck=0;$("#clrall").onclick=()=>{if(!ck){ck=1;$("#clrall").textContent="Tocca ancora per svuotare tutto";setTimeout(()=>{ck=0;$("#clrall").textContent="Svuota tutto l’elenco"},4000);return}
   ck=0;$("#clrall").textContent="Svuota tutto l’elenco";for(let i=0;i<parts.length;i+=400){const b=writeBatch(db);parts.slice(i,i+400).forEach(p=>b.delete(doc(db,"ricambi",p.id)));b.commit().catch(fail)}clearSel();toast("Elenco svuotato")};
 
+function tel(){const c=contacts.find(x=>x.id===dest);if(!c)return"";let n=String(c.tel).replace(/\D/g,"").replace(/^00/,"");if(n.length===10&&n[0]==="3")n="39"+n;return n}
+function renderDest(){
+  if(!contacts.some(c=>c.id===dest))dest="";
+  $("#dest").innerHTML='<option value="">Scelgo il contatto su WhatsApp</option>'+contacts.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)} · ${esc(c.tel)}</option>`).join("");
+  $("#dest").value=dest;
+  $("#clist").innerHTML=contacts.map(c=>`<div class="row"><div class="t"><b>${esc(c.nome)}</b><span>${esc(c.tel)}</span></div><button class="del" data-ct="${esc(c.id)}">✕</button></div>`).join("");
+}
+$("#dest").onchange=e=>{dest=e.target.value;try{localStorage.setItem("bft_dest",JSON.stringify(dest))}catch(x){}};
+$("#cadd").onclick=()=>{const nome=$("#cn").value.trim(),t=$("#ct").value.trim();if(!nome||!t){toast("Inserisci nome e numero");return}
+  const r=doc(collection(db,"contatti"));setDoc(r,{nome,tel:t}).catch(fail);dest=r.id;try{localStorage.setItem("bft_dest",JSON.stringify(dest))}catch(x){}
+  $("#cn").value="";$("#ct").value="";$("#cn").closest("details").open=false;toast("Contatto salvato")};
+$("#clist").addEventListener("click",e=>{const b=e.target.closest("button[data-ct]");if(!b)return;deleteDoc(doc(db,"contatti",b.dataset.ct)).catch(fail);if(dest===b.dataset.ct)dest="";toast("Contatto eliminato")});
 function rec(){const it=items();if(!it.length)return null;const righe=it.map(p=>({c:p.c,d:p.d||"",n:sel[p.id]})),k=JSON.stringify([righe,note]);
   if(k!==lastRec){lastRec=k;addDoc(collection(db,"ordini"),{t:Date.now(),u:who(),righe,note}).catch(fail)}return righe}
 function mkPdf(righe,note,t){const d=new window.jspdf.jsPDF();let y=20;d.setFontSize(16);d.text("Ordine ricambi BFT",14,y);y+=7;d.setFontSize(10);d.text(new Date(t).toLocaleString("it-IT"),14,y);y+=10;
@@ -195,10 +210,9 @@ $("#shr").onclick=async()=>{if(nopdf())return;const r=rec();if(!r)return;const t
   const f=new File([d.output("blob")],pname(t),{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Ordine ricambi BFT"})}catch(e){}}else d.save(pname(t))};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copiato")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copiato")}catch(x){toast("Copia non riuscita")}a.remove()}}
-$("#ph").oninput=e=>{phone=e.target.value;try{localStorage.setItem("bft_phone",JSON.stringify(phone))}catch(x){}};
 let nt=0;$("#note").oninput=e=>{note=e.target.value;$("#prev").textContent=msg();clearTimeout(nt);nt=setTimeout(()=>setDoc(doc(db,"config","ordine"),{note},{merge:true}).catch(fail),600)};
 $("#cp").onclick=()=>copy(msg());
-$("#wa").onclick=()=>{rec();const a=document.createElement("a");a.href="https://wa.me/"+phone.replace(/\D/g,"")+"?text="+encodeURIComponent(msg());a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
+$("#wa").onclick=()=>{rec();const a=document.createElement("a");a.href="https://wa.me/"+tel()+"?text="+encodeURIComponent(msg());a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
 $("#clr").onclick=()=>{clearSel();toast("Spunte tolte")};
 }
 </script></body></html>
