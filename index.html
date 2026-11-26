@@ -31,6 +31,9 @@ details{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14p
 summary{font-weight:700;cursor:pointer}.g{display:grid;gap:10px;margin-top:12px}
 pre{white-space:pre-wrap;background:var(--card);border-radius:16px;padding:14px;font:14px/1.5 ui-monospace,monospace;box-shadow:var(--sh)}
 .mu{color:var(--mu);font-size:14px;text-align:center;padding:18px 0}
+#sb{display:flex;gap:8px}#sb input{flex:1;min-width:0}#fv{flex:none;width:50px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:24px}#fv.on{background:#f5a524}
+.star{width:38px;height:38px;border:0;background:none;font-size:24px;color:var(--mu);flex:none}.star.f{color:#f5a524}
+.q .qi{width:62px;text-align:center;padding:8px 4px;font-weight:800;font-size:18px;border-radius:12px;box-shadow:none;border:1.5px solid var(--bd)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav div{display:flex;max-width:640px;margin:0 auto}
 nav button{flex:1;border:0;background:none;color:var(--mu);font:600 12px system-ui;padding:6px 0;position:relative}
@@ -43,7 +46,7 @@ nav button span{display:block;font-size:22px;line-height:1.1}nav button.on{color
 <div id="login" class="box" hidden><div class="brand"><img src="icon-192.png" alt=""><div><h1 style="color:var(--tx)">Magazzino BFT</h1><small class="mu" style="padding:0">Accedi per continuare</small></div></div><div class="g"><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><button class="btn" id="go">Entra</button><div id="err" class="mu"></div></div>
 <div id="app" hidden>
 <header><div class="brand"><img src="icon-192.png" alt=""><div><h1>Magazzino BFT</h1><small>Ricambi e ordini</small></div></div>
-<div id="sb"><input id="q" type="search" placeholder="Cerca codice o descrizione…" autocomplete="off"></div></header>
+<div id="sb"><input id="q" type="search" placeholder="Cerca codice o descrizione…" autocomplete="off"><button id="fv" title="Solo preferiti">☆</button></div></header>
 <main>
 <section id="cat">
 <details><summary>Gestisci ricambi</summary><div class="g">
@@ -98,7 +101,7 @@ function start(){
 const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const col=collection(db,"ricambi");
-let parts=[],sel={},note="",phone=ld("bft_phone",""),edit=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
+let parts=[],sel={},note="",phone=ld("bft_phone",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
 const idOf=c=>c.trim().toUpperCase().replace(/\//g,"_");
 const fail=e=>toast("Errore: "+(e.code||e.message));
 const who=()=>$("#who").value.trim()||(auth.currentUser&&auth.currentUser.email)||"?";
@@ -107,7 +110,7 @@ $("#who").value=ld("bft_nome","");$("#who").oninput=e=>{try{localStorage.setItem
 onAuthStateChanged(auth,u=>{
   $("#login").hidden=!!u;$("#app").hidden=!u;
   if(u&&!un.length)un=[
-    onSnapshot(col,s=>{parts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.c.localeCompare(b.c,"it",{numeric:true}));renderCat();if(cur==="ord")renderOrd()},fail),
+    onSnapshot(col,s=>{parts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.s?1:0)-(a.s?1:0)||a.c.localeCompare(b.c,"it",{numeric:true}));renderCat();if(cur==="ord")renderOrd()},fail),
     onSnapshot(collection(db,"daordinare"),s=>{sel={};s.docs.forEach(d=>{sel[d.id]=d.data().n});renderCat();if(cur==="ord")renderOrd()},fail),
     onSnapshot(doc(db,"config","ordine"),s=>{const n=(s.data()||{}).note||"";if(n!==note){note=n;if(document.activeElement!==$("#note"))$("#note").value=n;if(cur==="ord")$("#prev").textContent=msg()}},fail)];
   if(!u&&un.length){un.forEach(f=>f());un=[];if(uO){uO();uO=null}}
@@ -119,8 +122,9 @@ const items=()=>parts.filter(p=>sel[p.id]!=null);
 function count(){const n=items().length;$("#bd").textContent=n;$("#bd").hidden=!n}
 function renderCat(){
   const w=$("#q").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const r=parts.filter(p=>{const h=(p.c+" "+(p.d||"")).toLowerCase();return w.every(x=>h.includes(x))});
-  $("#list").innerHTML=r.length?r.map(p=>{const on=sel[p.id]!=null;return `<label class="row${on?" on":""}"><input type="checkbox" data-c="${esc(p.id)}" ${on?"checked":""}><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div>${edit?`<button class="del" data-x="${esc(p.id)}">✕</button>`:""}</label>`}).join(""):`<div class="mu">${parts.length?"Nessun risultato.":"Elenco vuoto: aggiungi o importa i ricambi da “Gestisci ricambi”."}</div>`;
+  const r=parts.filter(p=>{if(favOnly&&!p.s)return false;const h=(p.c+" "+(p.d||"")).toLowerCase();return w.every(x=>h.includes(x))});
+  $("#list").innerHTML=r.length?r.map(p=>{const on=sel[p.id]!=null;return `<label class="row${on?" on":""}"><input type="checkbox" data-c="${esc(p.id)}" ${on?"checked":""}><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><button class="star${p.s?" f":""}" data-s="${esc(p.id)}">${p.s?"★":"☆"}</button>${edit?`<button class="del" data-x="${esc(p.id)}">✕</button>`:""}</label>`}).join(""):`<div class="mu">${parts.length?"Nessun risultato.":"Elenco vuoto: aggiungi o importa i ricambi da “Gestisci ricambi”."}</div>`;
+  const tq=$("#q").value.trim();if(tq)$("#list").insertAdjacentHTML("beforeend",`<button class="btn sec" data-add="1">＋ Aggiungi “${esc(tq)}” all’ordine</button>`);
   count();
 }
 function msg(){
@@ -128,8 +132,9 @@ function msg(){
   return "*Ordine ricambi BFT* ("+new Date().toLocaleDateString("it-IT")+")\n\n"+l.join("\n")+(note.trim()?"\n\nNote: "+note.trim():"");
 }
 function renderOrd(){
+  if(document.activeElement&&document.activeElement.classList.contains("qi"))return;
   const it=items();
-  $("#olist").innerHTML=it.length?it.map(p=>`<div class="row"><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><div class="q"><button data-m="${esc(p.id)}">−</button><i>${sel[p.id]}</i><button data-p="${esc(p.id)}">+</button></div></div>`).join(""):`<div class="mu">Nessun ricambio da ordinare.<br>Spunta i ricambi dal magazzino.</div>`;
+  $("#olist").innerHTML=it.length?it.map(p=>`<div class="row"><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><div class="q"><button data-m="${esc(p.id)}">−</button><input class="qi" type="number" inputmode="numeric" min="0" data-n="${esc(p.id)}" value="${sel[p.id]}"><button data-p="${esc(p.id)}">+</button></div></div>`).join(""):`<div class="mu">Nessun ricambio da ordinare.<br>Spunta i ricambi dal magazzino.</div>`;
   $("#prev").textContent=it.length?msg():"";
   ["#prev","#wa","#pdf","#shr","#cp","#clr"].forEach(s=>$(s).hidden=!it.length);
   $("#ph").value=phone;if(document.activeElement!==$("#note"))$("#note").value=note;count();
@@ -143,13 +148,19 @@ function show(t){cur=t;$("#cat").hidden=t!=="cat";$("#ord").hidden=t!=="ord";$("
   Object.entries({cat:"tc",ord:"to",reg:"tr"}).forEach(([k,v])=>$("#"+v).classList.toggle("on",k===t));
   if(t==="reg")subOrd();t==="cat"?renderCat():t==="ord"?renderOrd():renderReg();scrollTo(0,0)}
 $("#tc").onclick=()=>show("cat");$("#to").onclick=()=>show("ord");$("#tr").onclick=()=>show("reg");$("#q").oninput=renderCat;
+$("#fv").onclick=()=>{favOnly=!favOnly;$("#fv").textContent=favOnly?"★":"☆";$("#fv").classList.toggle("on",favOnly);renderCat()};
 
 const setN=(id,n)=>(n<1?deleteDoc(doc(db,"daordinare",id)):setDoc(doc(db,"daordinare",id),{n})).catch(fail);
 function clearSel(){const ids=Object.keys(sel);for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(k=>b.delete(doc(db,"daordinare",k)));b.commit().catch(fail)}}
-$("#list").addEventListener("click",e=>{const b=e.target.closest("button[data-x]");if(!b)return;e.preventDefault();deleteDoc(doc(db,"ricambi",b.dataset.x)).catch(fail);deleteDoc(doc(db,"daordinare",b.dataset.x)).catch(fail);toast("Eliminato")});
+$("#list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.x){e.preventDefault();deleteDoc(doc(db,"ricambi",b.dataset.x)).catch(fail);deleteDoc(doc(db,"daordinare",b.dataset.x)).catch(fail);toast("Eliminato")}
+  else if(b.dataset.s){e.preventDefault();const p=parts.find(x=>x.id===b.dataset.s);if(p)setDoc(doc(db,"ricambi",p.id),{s:!p.s},{merge:true}).catch(fail)}
+  else if(b.dataset.add){const c=$("#q").value.trim();if(!c)return;const d=prompt("Descrizione per "+c+" (facoltativa)","");if(d===null)return;put([[c,d]]);setN(idOf(c),1);$("#q").value="";toast("Aggiunto all’ordine")}});
 $("#list").addEventListener("change",e=>{const c=e.target.dataset.c;if(c)setN(c,e.target.checked?1:0)});
 $("#olist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.p)setN(b.dataset.p,(sel[b.dataset.p]||0)+1);else if(b.dataset.m)setN(b.dataset.m,(sel[b.dataset.m]||0)-1)});
+$("#olist").addEventListener("focusin",e=>{if(e.target.classList.contains("qi"))e.target.select()});
+$("#olist").addEventListener("change",e=>{const id=e.target.dataset.n;if(!id)return;const v=parseInt(e.target.value,10);if(isNaN(v)){e.target.value=sel[id]||1;return}setN(id,v)});
 $("#rlist").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;const o=ords[+b.dataset.o];if(o)pdfSave(o.righe,o.note,o.t)});
 
 function put(rows){let n=0;for(let i=0;i<rows.length;i+=400){const b=writeBatch(db);rows.slice(i,i+400).forEach(r=>{const c=String(r[0]??"").trim();if(!c)return;const o={c},d=String(r[1]??"").trim();if(d)o.d=d;b.set(doc(db,"ricambi",idOf(c)),o,{merge:true});n++});b.commit().catch(fail)}return n}
