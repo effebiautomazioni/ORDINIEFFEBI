@@ -1,4 +1,4 @@
-const C="bft-v6";
+const C="bft-v8";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);

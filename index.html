@@ -202,7 +202,7 @@ function mkPdf(righe,note,t){const d=new window.jspdf.jsPDF();let y=20;d.setFont
   d.setFont(undefined,"bold");d.text("Q.tà",14,y);d.text("Codice",28,y);d.text("Descrizione",70,y);d.setFont(undefined,"normal");y+=7;
   righe.forEach(r=>{const l=d.splitTextToSize(r.d||"",125);if(y+l.length*5>280){d.addPage();y=20}d.text(String(r.n),14,y);d.text(String(r.c),28,y);d.text(l,70,y);y+=Math.max(l.length,1)*5+3});
   if(note&&note.trim()){y+=4;if(y>270){d.addPage();y=20}d.text(d.splitTextToSize("Note: "+note.trim(),180),14,y)}return d}
-const pname=t=>"ordine-bft-"+new Date(t).toISOString().slice(0,10)+".pdf";
+const pname=t=>{const x=new Date(t),z=n=>String(n).padStart(2,"0");return "Ordine ricambi "+z(x.getDate())+"-"+z(x.getMonth()+1)+"-"+x.getFullYear()+".pdf"};
 const nopdf=()=>{if(window.jspdf)return false;toast("PDF non disponibile: serve la connessione la prima volta");return true};
 function pdfSave(r,n,t){if(nopdf())return;mkPdf(r,n,t).save(pname(t))}
 $("#pdf").onclick=()=>{if(nopdf())return;const r=rec();if(r)pdfSave(r,note,Date.now())};
