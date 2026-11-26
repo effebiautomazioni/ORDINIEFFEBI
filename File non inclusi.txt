@@ -1,0 +1,4 @@
+File non inclusi in questo file zip perché non è stato possibile trovarli:
+- outputs/bft-magazzino/icon.svg
+
+Per ottenere un file presente in questo elenco, chiedere a Claude di ricrearlo nella chat originale.
