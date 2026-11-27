@@ -12,7 +12,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0a2a66
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 h1{font-size:20px;margin:0;line-height:1.1}.brand small{opacity:.8;font-size:13px}
-input,textarea{width:100%;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:16px system-ui}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:16px system-ui}
 header input{border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 main{padding:14px}.box{padding:40px 20px}
 .row{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid transparent;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:var(--sh)}
@@ -22,9 +22,17 @@ main{padding:14px}.box{padding:40px 20px}
 .row input[type=checkbox]:checked::after{content:"✓";color:#fff;font-weight:800;font-size:16px}
 .t{flex:1;min-width:0}.t b{display:block;font-size:16px;letter-spacing:.2px}.t span{color:var(--mu);font-size:14px;overflow-wrap:anywhere}
 .q{display:flex;align-items:center;gap:8px}
-.q button,.del{width:38px;height:38px;border-radius:12px;border:0;background:var(--bg);color:var(--tx);font-size:20px;font-weight:700}
-.q i{min-width:26px;text-align:center;font-style:normal;font-weight:800;font-size:18px}
-.del{color:var(--dg)}.pdfb{width:auto;padding:0 14px;height:38px;border-radius:12px;border:0;background:var(--tint);color:var(--ac);font-weight:700}
+.q button,.del{width:38px;height:38px;border-radius:12px;border:0;background:var(--bg);color:var(--tx);font-size:20px;font-weight:700;flex:none}
+.q .qi{width:62px;text-align:center;padding:8px 4px;font-weight:800;font-size:18px;border-radius:12px;box-shadow:none;border:1.5px solid var(--bd)}
+.del{color:var(--dg)}.edt{color:var(--ac);font-size:18px}.pdfb{width:auto;padding:0 14px;height:38px;border-radius:12px;border:0;background:var(--tint);color:var(--ac);font-weight:700}
+.star{width:38px;height:38px;border:0;background:none;font-size:24px;color:var(--mu);flex:none}.star.f{color:#f5a524}
+.ol{flex-wrap:wrap}.f{flex-basis:100%;display:grid;grid-template-columns:1fr 1.3fr 1.5fr .9fr;gap:6px}
+.f label,.dg label{font-size:11px;color:var(--mu);display:block}
+.f input{padding:8px 4px;font-size:14px;text-align:center;border-radius:10px;border:1.5px solid var(--bd)}
+.lt{flex-basis:100%;text-align:right;font-weight:700;font-size:15px}
+.sum{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);margin:6px 0 4px;line-height:1.7}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dg input{padding:9px 10px;font-size:14px;border-radius:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:700 16px system-ui;margin-top:10px;box-shadow:var(--sh)}
 .btn.wa{background:var(--wa)}.btn.sec{background:var(--card);color:var(--tx)}
 details{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
@@ -32,9 +40,7 @@ summary{font-weight:700;cursor:pointer}.g{display:grid;gap:10px;margin-top:12px}
 pre{white-space:pre-wrap;background:var(--card);border-radius:16px;padding:14px;font:14px/1.5 ui-monospace,monospace;box-shadow:var(--sh)}
 .mu{color:var(--mu);font-size:14px;text-align:center;padding:18px 0}
 #sb{display:flex;gap:8px}#sb input{flex:1;min-width:0}#fv{flex:none;width:50px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:24px}#fv.on{background:#f5a524}
-.star{width:38px;height:38px;border:0;background:none;font-size:24px;color:var(--mu);flex:none}.star.f{color:#f5a524}
-.q .qi{width:62px;text-align:center;padding:8px 4px;font-weight:800;font-size:18px;border-radius:12px;box-shadow:none;border:1.5px solid var(--bd)}
-select{width:100%;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:16px system-ui}.lbl{font-weight:700;margin:14px 0 6px;display:block}
+.lbl{font-weight:700;margin:14px 0 6px;display:block}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav div{display:flex;max-width:640px;margin:0 auto}
 nav button{flex:1;border:0;background:none;color:var(--mu);font:600 12px system-ui;padding:6px 0;position:relative}
@@ -50,15 +56,17 @@ nav button span{display:block;font-size:22px;line-height:1.1}nav button.on{color
 <div id="sb"><input id="q" type="search" placeholder="Cerca codice o descrizione…" autocomplete="off"><button id="fv" title="Solo preferiti">☆</button></div></header>
 <main>
 <section id="cat">
-<details><summary>Gestisci ricambi</summary><div class="g">
+<details id="gp"><summary>Gestisci ricambi</summary><div class="g">
 <input id="who" placeholder="Il tuo nome (appare nello storico ordini)">
 <input id="nc" placeholder="Codice"><input id="nd" placeholder="Descrizione">
+<input id="np" inputmode="decimal" placeholder="Prezzo listino (es. 80,99)">
+<div class="g3"><input id="nu" placeholder="U.M. (N.)"><input id="ns" placeholder="Sconto % (68+20)"><input id="ni" inputmode="numeric" placeholder="IVA % (22)"></div>
 <button class="btn" id="add" style="margin:0">Aggiungi / aggiorna ricambio</button>
-<textarea id="imp" rows="4" placeholder="Incolla righe:&#10;CODICE;Descrizione"></textarea>
+<textarea id="imp" rows="4" placeholder="Incolla righe:&#10;CODICE;Descrizione;Prezzo"></textarea>
 <button class="btn sec" id="doimp" style="margin:0">Importa elenco incollato</button>
-<div class="mu" style="padding:2px 0">oppure carica un file Excel, CSV o TXT (colonne: codice, descrizione)</div>
+<div class="mu" style="padding:2px 0">oppure carica un file Excel, CSV o TXT (colonne: codice, descrizione, prezzo)</div>
 <input id="fi" type="file" accept=".xlsx,.xls,.csv,.txt,.tsv">
-<button class="btn sec" id="ed" style="margin:0">Modalità elimina: spenta</button>
+<button class="btn sec" id="ed" style="margin:0">Modalità modifica/elimina: spenta</button>
 <button class="btn sec" id="clrall" style="margin:0;color:var(--dg)">Svuota tutto l’elenco</button>
 <button class="btn sec" id="out" style="margin:0">Esci dall’account</button>
 </div></details>
@@ -66,10 +74,11 @@ nav button span{display:block;font-size:22px;line-height:1.1}nav button.on{color
 </section>
 <section id="ord" hidden>
 <div id="olist"></div>
+<div id="sum" class="sum" hidden></div>
 <label class="lbl" for="dest">Invia a</label><select id="dest"></select>
 <details style="margin-top:10px"><summary>Gestisci contatti</summary><div class="g"><input id="cn" placeholder="Nome (es. Ufficio BFT)"><input id="ct" type="tel" placeholder="Numero (es. 3331234567)"><button class="btn" id="cadd" style="margin:0">Salva contatto</button><div id="clist"></div></div></details>
-<input id="onum" inputmode="numeric" placeholder="Numero ordine (facoltativo)" style="margin-top:10px">
-<textarea id="note" rows="2" placeholder="Note per l’ordine (facoltativo)" style="margin-top:10px"></textarea>
+<details style="margin-top:10px"><summary>Dati documento (modificabili)</summary><div class="dg" id="ddg"></div></details>
+<textarea id="note" rows="2" placeholder="Annotazioni e variazioni (facoltativo)" style="margin-top:10px"></textarea>
 <pre id="prev" style="margin-top:10px"></pre>
 <button class="btn wa" id="wa">Invia su WhatsApp</button>
 <button class="btn sec" id="pdf">Salva PDF dell’ordine</button>
@@ -87,7 +96,7 @@ nav button span{display:block;font-size:22px;line-height:1.1}nav button.on{color
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,onSnapshot,doc,setDoc,deleteDoc,writeBatch,addDoc,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,onSnapshot,doc,setDoc,deleteDoc,deleteField,writeBatch,addDoc,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* ====== DATI FIREBASE ====== */
 const FIREBASE_CONFIG={apiKey:"AIzaSyAmXOL96bEOw8bN4VK3ZSQrQ1uLMw0CIuE",authDomain:"ordini-effebi.firebaseapp.com",projectId:"ordini-effebi",appId:"1:29495326618:web:c50c8ef35702973a14ec23"};
@@ -103,9 +112,29 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 function start(){
 const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-const col=collection(db,"ricambi");
-let parts=[],sel={},note="",contacts=[],dest=ld("bft_dest",""),onum=ld("bft_onum",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
+/* Dati fissi del documento: modificali qui se cambiano */
+const DITTA={tag:["SISTEMI DI APERTURA AUTOMATICI","RIVENDITA AUTORIZZATA BFT","IMPIANTI DI SICUREZZA SICURIT","PORTONI SEZIONALI BREDA"],nome:"Di Fares & C. s.r.l.",righe:["Via I° Maggio, 12-14-16","63076 MONTEPRANDONE AP","Tel: 0735701145 Fax: 0735704371","e-mail: info@effebiautomazioni.it","URL: www.effebiautomazioni.it","C.C.I.A.A. AP R.E.A. n. 105647","C.F./P.IVA/Registro imprese AP: 00988590444","Capitale Sociale € 20.000,00 i.v."],iban:"IBAN: IT 95W0847469572000000001604"};
+const DEST={n:"B.F.T. SPA",v:"VIA LAGO DI VICO, 44",c:"36015 SCHIO",p:"VI"};
+const DDF=[["cc","Codice cliente","F00022"],["piva","P.IVA / Cod. fiscale","IT-00867710246"],["pag","Descrizione pagamento","Ri.b 90/120gg fm +10"],["num","Numero",""],["data","Data (vuota = oggi)",""],["dataev","Data evasione",""],["tel","Telefono fornitore","0445-696511"],["banca","Banca di appoggio",""],["agente","Agente",""],["rifordine","Riferimento ordine",""],["mag","Magazzino","MC"],["val","Valuta","EURO"],["nsrif","Ns. riferimento",""],["vsrif","Vs. riferimento",""],["scdef","Sconto predefinito righe","" ],["umdef","U.M. predefinita","N."],["ivadef","IVA predefinita %","22"],["sconti","Sconti % sul totale",""],["scpag","Sconti pagamento %",""],["spesetr","Spese trasporto",""],["altresp","Altre spese",""],["bolli","Bolli",""],["omaggio","Omaggio",""],["trasp","Trasporto a cura",""],["porto","Porto",""],["vettore","Vettore",""]];
+const dd=Object.assign(Object.fromEntries(DDF.map(f=>[f[0],f[2]])),ld("bft_dd",{}));
+$("#ddg").innerHTML=DDF.map(f=>`<label>${f[1]}<input data-k="${f[0]}" value="${esc(dd[f[0]])}"></label>`).join("");
+let LOGO=null;fetch("logo.png").then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{const im=new Image();im.onload=()=>{LOGO={s:f.result,w:im.naturalWidth,h:im.naturalHeight}};im.src=f.result};f.readAsDataURL(b)}).catch(()=>{});
+
+/*H*/
+const num=x=>{const v=parseFloat(String(x).replace(/\s/g,"").replace(",","."));return isNaN(v)?0:v};
+const fmt=x=>x.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+const disc=s=>String(s==null?"":s).split("+").reduce((f,x)=>x.trim()?f*(1-num(x)/100):f,1);
+const has=x=>x!==undefined&&x!==null&&x!=="";
+function calc(rs,D){let T=0,w=0;const ts=rs.map(r=>{if(!has(r.pr))return null;const t=Math.round(num(r.n)*num(r.pr)*disc(r.sc)*100)/100;T+=t;w+=t*(has(r.iva)?num(r.iva):22);return t});
+  const rate=T>0?w/T:22,net=Math.round(T*(1-num(D.sconti)/100)*(1-num(D.scpag)/100)*100)/100,imp=Math.round((net+num(D.spesetr)+num(D.altresp)+num(D.bolli))*100)/100,iv=Math.round(imp*rate)/100;
+  return{ts,T,net,imp,iv,tot:Math.round((imp+iv)*100)/100,any:ts.some(t=>t!==null)}}
+/*/H*/
+
+const NCH=8,hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const idOf=c=>c.trim().toUpperCase().replace(/\//g,"_");
+const cref=id=>doc(db,"catalogo","c"+(hash(id)%NCH));
+let parts=[],byId=new Map(),sel={},ov={},note="",contacts=[],dest=ld("bft_dest",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
+const MAX=80,cmpC=(a,b)=>a.c.localeCompare(b.c,"it",{numeric:true});
 const fail=e=>toast("Errore: "+(e.code||e.message));
 const who=()=>$("#who").value.trim()||(auth.currentUser&&auth.currentUser.email)||"?";
 $("#who").value=ld("bft_nome","");$("#who").oninput=e=>{try{localStorage.setItem("bft_nome",JSON.stringify(e.target.value))}catch(x){}};
@@ -113,8 +142,9 @@ $("#who").value=ld("bft_nome","");$("#who").oninput=e=>{try{localStorage.setItem
 onAuthStateChanged(auth,u=>{
   $("#login").hidden=!!u;$("#app").hidden=!u;
   if(u&&!un.length)un=[
-    onSnapshot(col,s=>{parts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.s?1:0)-(a.s?1:0)||a.c.localeCompare(b.c,"it",{numeric:true}));renderCat();if(cur==="ord")renderOrd()},fail),
-    onSnapshot(collection(db,"daordinare"),s=>{sel={};s.docs.forEach(d=>{sel[d.id]=d.data().n});renderCat();if(cur==="ord")renderOrd()},fail),
+    onSnapshot(collection(db,"catalogo"),s=>{parts=[];s.docs.forEach(d=>{const it=d.data().items||{};for(const id in it)parts.push({id,...it[id]})});
+      parts.sort((a,b)=>(b.s?1:0)-(a.s?1:0)||cmpC(a,b));byId=new Map(parts.map(p=>[p.id,p]));renderCat();if(cur==="ord")renderOrd()},fail),
+    onSnapshot(collection(db,"daordinare"),s=>{sel={};ov={};s.docs.forEach(d=>{const x=d.data();sel[d.id]=x.n;ov[d.id]=x});renderCat();if(cur==="ord")renderOrd()},fail),
     onSnapshot(doc(db,"config","ordine"),s=>{const n=(s.data()||{}).note||"";if(n!==note){note=n;if(document.activeElement!==$("#note"))$("#note").value=n;if(cur==="ord")$("#prev").textContent=msg()}},fail),
     onSnapshot(collection(db,"contatti"),s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","it"));renderDest()},fail)];
   if(!u&&un.length){un.forEach(f=>f());un=[];if(uO){uO();uO=null}}
@@ -122,26 +152,39 @@ onAuthStateChanged(auth,u=>{
 $("#go").onclick=async()=>{$("#err").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#err").textContent="Accesso non riuscito ("+e.code+")"}};
 $("#out").onclick=()=>signOut(auth);
 
-const items=()=>parts.filter(p=>sel[p.id]!=null);
-function count(){const n=items().length;$("#bd").textContent=n;$("#bd").hidden=!n}
+const items=()=>Object.keys(sel).map(id=>byId.get(id)).filter(Boolean).sort(cmpC);
+const eff=(p,id)=>{const o=ov[id]||{},g=(k,d)=>has(o[k])?o[k]:(has(p[k])?p[k]:d);return{um:g("um",dd.umdef||"N."),pr:g("pr",""),sc:g("sc",dd.scdef||""),iva:g("iva",dd.ivadef||"22")}};
+const lines=()=>items().map(p=>{const e=eff(p,p.id);return{c:p.c,d:p.d||"",n:sel[p.id],um:e.um,pr:e.pr,sc:e.sc,iva:e.iva}});
+function count(){const n=Object.keys(sel).length;$("#bd").textContent=n;$("#bd").hidden=!n}
+
 function renderCat(){
   const w=$("#q").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const r=parts.filter(p=>{if(favOnly&&!p.s)return false;const h=(p.c+" "+(p.d||"")).toLowerCase();return w.every(x=>h.includes(x))});
-  $("#list").innerHTML=r.length?r.map(p=>{const on=sel[p.id]!=null;return `<label class="row${on?" on":""}"><input type="checkbox" data-c="${esc(p.id)}" ${on?"checked":""}><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><button class="star${p.s?" f":""}" data-s="${esc(p.id)}">${p.s?"★":"☆"}</button>${edit?`<button class="del" data-x="${esc(p.id)}">✕</button>`:""}</label>`}).join(""):`<div class="mu">${parts.length?"Nessun risultato.":"Elenco vuoto: aggiungi o importa i ricambi da “Gestisci ricambi”."}</div>`;
-  const tq=$("#q").value.trim();if(tq)$("#list").insertAdjacentHTML("beforeend",`<button class="btn sec" data-add="1">＋ Aggiungi “${esc(tq)}” all’ordine</button>`);
-  count();
+  let r=parts.filter(p=>{if(!w.length)return !!p.s;if(favOnly&&!p.s)return false;const h=(p.c+" "+(p.d||"")).toLowerCase();return w.every(x=>h.includes(x))});
+  const tot=r.length;r=r.slice(0,MAX);
+  let h=r.map(p=>{const on=sel[p.id]!=null;return `<label class="row${on?" on":""}"><input type="checkbox" data-c="${esc(p.id)}" ${on?"checked":""}><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}${has(p.pr)?" · € "+fmt(p.pr):""}</span></div><button class="star${p.s?" f":""}" data-s="${esc(p.id)}">${p.s?"★":"☆"}</button>${edit?`<button class="del edt" data-e="${esc(p.id)}">✎</button><button class="del" data-x="${esc(p.id)}">✕</button>`:""}</label>`}).join("");
+  if(!r.length)h=`<div class="mu">${!parts.length?"Elenco vuoto: importa il listino da “Gestisci ricambi”.":w.length?"Nessun risultato.":"Scrivi un codice o una descrizione per cercare tra i "+parts.length+" ricambi.<br>Con la ★ fissi qui i ricambi che usi più spesso."}</div>`;
+  else if(tot>MAX)h+=`<div class="mu">Mostrati i primi ${MAX} di ${tot}: scrivi di più per restringere.</div>`;
+  const tq=$("#q").value.trim();if(tq)h+=`<button class="btn sec" data-add="1">＋ Aggiungi “${esc(tq)}” all’ordine</button>`;
+  $("#list").innerHTML=h;count();
 }
 function msg(){
   const l=items().map(p=>"• "+sel[p.id]+" x "+p.c+(p.d?" – "+p.d:""));
   return "*Ordine ricambi BFT* ("+new Date().toLocaleDateString("it-IT")+")\n\n"+l.join("\n")+(note.trim()?"\n\nNote: "+note.trim():"");
 }
+function renderSum(){
+  const rs=lines(),C=calc(rs,dd),e=$("#sum");
+  e.hidden=!rs.length||!C.any;if(e.hidden)return;
+  e.innerHTML=`Totale righe <b>€ ${fmt(C.T)}</b><br>Imponibile € ${fmt(C.imp)} · IVA € ${fmt(C.iv)}<br>Totale documento <b>€ ${fmt(C.tot)}</b>`;
+}
 function renderOrd(){
-  if(document.activeElement&&document.activeElement.classList.contains("qi"))return;
+  const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.closest("#olist"))return;
   const it=items();
-  $("#olist").innerHTML=it.length?it.map(p=>`<div class="row"><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><div class="q"><button data-m="${esc(p.id)}">−</button><input class="qi" type="number" inputmode="numeric" min="0" data-n="${esc(p.id)}" value="${sel[p.id]}"><button data-p="${esc(p.id)}">+</button></div></div>`).join(""):`<div class="mu">Nessun ricambio da ordinare.<br>Spunta i ricambi dal magazzino.</div>`;
+  $("#olist").innerHTML=it.length?it.map(p=>{const e=eff(p,p.id),t=has(e.pr)?Math.round(num(sel[p.id])*num(e.pr)*disc(e.sc)*100)/100:null,I=esc(p.id);
+    return `<div class="row ol"><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><div class="q"><button data-m="${I}">−</button><input class="qi" type="number" inputmode="decimal" min="0" step="any" data-n="${I}" value="${sel[p.id]}"><button data-p="${I}">+</button></div>
+<div class="f"><label>U.M.<input data-f="um" data-i="${I}" value="${esc(e.um)}"></label><label>Prezzo €<input data-f="pr" data-i="${I}" inputmode="decimal" value="${has(e.pr)?esc(String(e.pr).replace(".",",")):""}"></label><label>Sconto %<input data-f="sc" data-i="${I}" value="${esc(e.sc)}"></label><label>IVA %<input data-f="iva" data-i="${I}" inputmode="numeric" value="${esc(e.iva)}"></label></div>${t!==null?`<div class="lt">€ ${fmt(t)}</div>`:""}</div>`}).join(""):`<div class="mu">Nessun ricambio da ordinare.<br>Spunta i ricambi dal magazzino.</div>`;
   $("#prev").textContent=it.length?msg():"";
   ["#prev","#wa","#pdf","#shr","#cp","#clr"].forEach(s=>$(s).hidden=!it.length);
-  renderDest();if(document.activeElement!==$("#note"))$("#note").value=note;count();
+  renderSum();renderDest();if(document.activeElement!==$("#note"))$("#note").value=note;count();
 }
 const fd=t=>new Date(t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 function renderReg(){
@@ -154,36 +197,52 @@ function show(t){cur=t;$("#cat").hidden=t!=="cat";$("#ord").hidden=t!=="ord";$("
 $("#tc").onclick=()=>show("cat");$("#to").onclick=()=>show("ord");$("#tr").onclick=()=>show("reg");$("#q").oninput=renderCat;
 $("#fv").onclick=()=>{favOnly=!favOnly;$("#fv").textContent=favOnly?"★":"☆";$("#fv").classList.toggle("on",favOnly);renderCat()};
 
-const setN=(id,n)=>(n<1?deleteDoc(doc(db,"daordinare",id)):setDoc(doc(db,"daordinare",id),{n})).catch(fail);
+/* catalogo a blocchi: 8 documenti invece di uno per ricambio, per ridurre le letture */
+function putMany(rows){const by={};let n=0;
+  rows.forEach(r=>{const c=String(r.c==null?"":r.c).trim();if(!c)return;const id=idOf(c),o={c};
+    ["d","um","sc","iva"].forEach(k=>{const v=String(r[k]==null?"":r[k]).replace(/\u00a0/g," ").trim();if(v)o[k]=v});
+    if(has(r.pr)&&String(r.pr).trim()!==""&&!isNaN(num(r.pr)))o.pr=num(r.pr);
+    (by[hash(id)%NCH]=by[hash(id)%NCH]||{})[id]=o;n++});
+  const b=writeBatch(db);Object.entries(by).forEach(([k,items])=>b.set(doc(db,"catalogo","c"+k),{items},{merge:true}));
+  if(n)b.commit().catch(fail);return n}
+const setPart=(id,o)=>setDoc(cref(id),{items:{[id]:o}},{merge:true}).catch(fail);
+const delPart=id=>setDoc(cref(id),{items:{[id]:deleteField()}},{merge:true}).catch(fail);
+const setN=(id,n)=>(n<=0?deleteDoc(doc(db,"daordinare",id)):setDoc(doc(db,"daordinare",id),{n},{merge:true})).catch(fail);
+const setF=(id,f,v)=>setDoc(doc(db,"daordinare",id),{[f]:v},{merge:true}).catch(fail);
 function clearSel(){const ids=Object.keys(sel);for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(k=>b.delete(doc(db,"daordinare",k)));b.commit().catch(fail)}}
+
 $("#list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.x){e.preventDefault();deleteDoc(doc(db,"ricambi",b.dataset.x)).catch(fail);deleteDoc(doc(db,"daordinare",b.dataset.x)).catch(fail);toast("Eliminato")}
-  else if(b.dataset.s){e.preventDefault();const p=parts.find(x=>x.id===b.dataset.s);if(p)setDoc(doc(db,"ricambi",p.id),{s:!p.s},{merge:true}).catch(fail)}
-  else if(b.dataset.add){const c=$("#q").value.trim();if(!c)return;const d=prompt("Descrizione per "+c+" (facoltativa)","");if(d===null)return;put([[c,d]]);setN(idOf(c),1);$("#q").value="";toast("Aggiunto all’ordine")}});
+  if(b.dataset.x){e.preventDefault();delPart(b.dataset.x);deleteDoc(doc(db,"daordinare",b.dataset.x)).catch(fail);toast("Eliminato")}
+  else if(b.dataset.s){e.preventDefault();const p=byId.get(b.dataset.s);if(p)setPart(p.id,{s:!p.s})}
+  else if(b.dataset.e){e.preventDefault();const p=byId.get(b.dataset.e);if(!p)return;$("#nc").value=p.c;$("#nd").value=p.d||"";$("#np").value=has(p.pr)?String(p.pr).replace(".",","):"";$("#nu").value=p.um||"";$("#ns").value=p.sc||"";$("#ni").value=p.iva||"";$("#gp").open=true;scrollTo(0,0)}
+  else if(b.dataset.add){const c=$("#q").value.trim();if(!c)return;const d=prompt("Descrizione per "+c+" (facoltativa)","");if(d===null)return;putMany([{c,d}]);setN(idOf(c),1);$("#q").value="";toast("Aggiunto all’ordine")}});
 $("#list").addEventListener("change",e=>{const c=e.target.dataset.c;if(c)setN(c,e.target.checked?1:0)});
 $("#olist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.p)setN(b.dataset.p,(sel[b.dataset.p]||0)+1);else if(b.dataset.m)setN(b.dataset.m,(sel[b.dataset.m]||0)-1)});
-$("#olist").addEventListener("focusin",e=>{if(e.target.classList.contains("qi"))e.target.select()});
-$("#olist").addEventListener("change",e=>{const id=e.target.dataset.n;if(!id)return;const v=parseInt(e.target.value,10);if(isNaN(v)){e.target.value=sel[id]||1;return}setN(id,v)});
-$("#rlist").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;const o=ords[+b.dataset.o];if(o)pdfSave(o.righe,o.note,o.t,o.num)});
+  if(b.dataset.p)setN(b.dataset.p,num(sel[b.dataset.p])+1);else if(b.dataset.m)setN(b.dataset.m,num(sel[b.dataset.m])-1)});
+$("#olist").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")e.target.select()});
+$("#olist").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.n){const v=num(t.value);if(!t.value.trim()){t.value=sel[t.dataset.n];return}setN(t.dataset.n,v)}
+  else if(t.dataset.f){const id=t.dataset.i;setF(id,t.dataset.f,t.dataset.f==="pr"?String(t.value).replace(",","."):t.value.trim());setTimeout(()=>{if(cur==="ord")renderOrd()},300)}});
+$("#ddg").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;dd[k]=e.target.value;try{localStorage.setItem("bft_dd",JSON.stringify(dd))}catch(x){}renderSum()});
+$("#rlist").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;const o=ords[+b.dataset.o];if(o)pdfSave(o.righe,o.note,o.t,o.dd)});
 
-function put(rows){let n=0;for(let i=0;i<rows.length;i+=400){const b=writeBatch(db);rows.slice(i,i+400).forEach(r=>{const c=String(r[0]??"").trim();if(!c)return;const o={c},d=String(r[1]??"").trim();if(d)o.d=d;b.set(doc(db,"ricambi",idOf(c)),o,{merge:true});n++});b.commit().catch(fail)}return n}
-function parseText(t){return t.split(/\r?\n/).map(r=>{r=r.trim();if(!r)return null;let a=r.split(/[;\t|]/);if(a.length<2)a=r.split(",");if(a.length<2){const m=r.match(/^(\S+)\s*[-–:]?\s*(.*)$/);a=m?[m[1],m[2]]:[r,""]}return a.map(x=>x.replace(/"/g,""))}).filter(Boolean)}
-const done=n=>{document.querySelector("details").open=false;$("#q").value="";toast(n+" ricambi importati/aggiornati")};
-$("#add").onclick=()=>{const c=$("#nc").value;if(!c.trim()){toast("Inserisci il codice");return}put([[c,$("#nd").value]]);["#nc","#nd"].forEach(s=>$(s).value="");toast("Salvato")};
-$("#doimp").onclick=()=>{const t=$("#imp").value;if(!t.trim()){toast("Prima incolla le righe");return}const n=put(parseText(t));$("#imp").value="";done(n)};
+function parseText(t){return t.split(/\r?\n/).map(r=>{r=r.trim();if(!r)return null;let a=r.split(/[;\t|]/);if(a.length<2)a=r.split(",");if(a.length<2){const m=r.match(/^(\S+)\s*[-–:]?\s*(.*)$/);a=m?[m[1],m[2]]:[r,""]}a=a.map(x=>x.replace(/"/g,""));return{c:a[0],d:a[1],pr:a[2],um:a[3],sc:a[4],iva:a[5]}}).filter(Boolean)}
+const done=n=>{$("#gp").open=false;$("#q").value="";toast(n+" ricambi importati/aggiornati")};
+$("#add").onclick=()=>{const c=$("#nc").value;if(!c.trim()){toast("Inserisci il codice");return}putMany([{c,d:$("#nd").value,pr:$("#np").value,um:$("#nu").value,sc:$("#ns").value,iva:$("#ni").value}]);["#nc","#nd","#np","#nu","#ns","#ni"].forEach(s=>$(s).value="");toast("Salvato")};
+$("#doimp").onclick=()=>{const t=$("#imp").value;if(!t.trim()){toast("Prima incolla le righe");return}const n=putMany(parseText(t));$("#imp").value="";done(n)};
 $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";const r=new FileReader();
   if(/\.xlsx?$/i.test(f.name)){
     r.onload=()=>{try{const wb=XLSX.read(r.result,{type:"array"});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
-      const h=(rows[0]||[]).map(x=>String(x).toLowerCase());const f2=re=>h.findIndex(x=>re.test(x));
-      const hc=f2(/cod|art|rif/),hd=f2(/descr|nome|denom/),hdr=hc>=0||hd>=0;
-      const ci=hc>=0?hc:0,di=hd>=0?hd:(ci===0?1:0);
-      done(put(rows.slice(hdr?1:0).map(x=>[x[ci],x[di]])))}catch(x){toast("File Excel non leggibile")}};
+      const h=(rows[0]||[]).map(x=>String(x).toLowerCase()),f2=re=>h.findIndex(x=>re.test(x));
+      const ix={c:f2(/cod|art|rif|mdm/),d:f2(/descr|nome|denom/),pr:f2(/prezz|listino|€/),um:f2(/^u\.?\s?m|unit/),sc:f2(/scont/),iva:f2(/iva/)};
+      const hdr=Object.values(ix).some(v=>v>=0);if(!hdr){ix.c=0;ix.d=1;ix.pr=2}
+      const g=(x,k)=>ix[k]>=0?x[ix[k]]:undefined;
+      done(putMany(rows.slice(hdr?1:0).map(x=>({c:g(x,"c"),d:g(x,"d"),pr:g(x,"pr"),um:g(x,"um"),sc:g(x,"sc"),iva:g(x,"iva")}))))}catch(x){toast("File Excel non leggibile")}};
     r.readAsArrayBuffer(f)}
-  else{r.onload=()=>done(put(parseText(String(r.result))));r.readAsText(f)}};
-$("#ed").onclick=()=>{edit=!edit;$("#ed").textContent="Modalità elimina: "+(edit?"accesa":"spenta");renderCat()};
+  else{r.onload=()=>done(putMany(parseText(String(r.result))));r.readAsText(f)}};
+$("#ed").onclick=()=>{edit=!edit;$("#ed").textContent="Modalità modifica/elimina: "+(edit?"accesa":"spenta");renderCat()};
 let ck=0;$("#clrall").onclick=()=>{if(!ck){ck=1;$("#clrall").textContent="Tocca ancora per svuotare tutto";setTimeout(()=>{ck=0;$("#clrall").textContent="Svuota tutto l’elenco"},4000);return}
-  ck=0;$("#clrall").textContent="Svuota tutto l’elenco";for(let i=0;i<parts.length;i+=400){const b=writeBatch(db);parts.slice(i,i+400).forEach(p=>b.delete(doc(db,"ricambi",p.id)));b.commit().catch(fail)}clearSel();toast("Elenco svuotato")};
+  ck=0;$("#clrall").textContent="Svuota tutto l’elenco";for(let k=0;k<NCH;k++)deleteDoc(doc(db,"catalogo","c"+k)).catch(fail);clearSel();toast("Elenco svuotato")};
 
 function tel(){const c=contacts.find(x=>x.id===dest);if(!c)return"";let n=String(c.tel).replace(/\D/g,"").replace(/^00/,"");if(n.length===10&&n[0]==="3")n="39"+n;return n}
 function renderDest(){
@@ -197,24 +256,21 @@ $("#cadd").onclick=()=>{const nome=$("#cn").value.trim(),t=$("#ct").value.trim()
   const r=doc(collection(db,"contatti"));setDoc(r,{nome,tel:t}).catch(fail);dest=r.id;try{localStorage.setItem("bft_dest",JSON.stringify(dest))}catch(x){}
   $("#cn").value="";$("#ct").value="";$("#cn").closest("details").open=false;toast("Contatto salvato")};
 $("#clist").addEventListener("click",e=>{const b=e.target.closest("button[data-ct]");if(!b)return;deleteDoc(doc(db,"contatti",b.dataset.ct)).catch(fail);if(dest===b.dataset.ct)dest="";toast("Contatto eliminato")});
-function rec(){const it=items();if(!it.length)return null;const righe=it.map(p=>({c:p.c,d:p.d||"",n:sel[p.id]})),k=JSON.stringify([righe,note,onum]);
-  if(k!==lastRec){lastRec=k;addDoc(collection(db,"ordini"),{t:Date.now(),u:who(),righe,note,num:onum}).catch(fail)}return righe}
-let LOGO=null;fetch("logo.png").then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{const im=new Image();im.onload=()=>{LOGO={s:f.result,w:im.naturalWidth,h:im.naturalHeight}};im.src=f.result};f.readAsDataURL(b)}).catch(()=>{});
-/* Dati fissi del documento: modificali qui se cambiano */
-const DITTA={tag:["SISTEMI DI APERTURA AUTOMATICI","RIVENDITA AUTORIZZATA BFT","IMPIANTI DI SICUREZZA SICURIT","PORTONI SEZIONALI BREDA"],nome:"Di Fares & C. s.r.l.",righe:["Via I° Maggio, 12-14-16","63076 MONTEPRANDONE AP","Tel: 0735701145 Fax: 0735704371","e-mail: info@effebiautomazioni.it","URL: www.effebiautomazioni.it","C.C.I.A.A. AP R.E.A. n. 105647","C.F./P.IVA/Registro imprese AP: 00988590444","Capitale Sociale € 20.000,00 i.v."],iban:"IBAN: IT 95W0847469572000000001604"};
-const DEST={n:"B.F.T. SPA",v:"VIA LAGO DI VICO, 44",c:"36015 SCHIO",p:"VI",cc:"F00022",piva:"IT-00867710246",pag:"Ri.b 90/120gg fm +10",tel:"0445-696511",mag:"MC",val:"EURO"};
-$("#onum").value=onum;$("#onum").oninput=e=>{onum=e.target.value;try{localStorage.setItem("bft_onum",JSON.stringify(onum))}catch(x){}};
-function mkPdf(righe,note,t,num){
-  const d=new window.jspdf.jsPDF(),L=10,R=200,TOP=112,BOT=262,X=[L,50,160,174,R];
-  d.setLineHeightFactor(1.25);d.setFontSize(9);
-  const rows=righe.map(r=>{const l=d.splitTextToSize(String(r.d||""),X[2]-X[1]-3);return{r,l,h:Math.max(l.length,1)*4+2}});
+
+function rec(){const righe=lines();if(!righe.length)return null;const k=JSON.stringify([righe,note,dd]);
+  if(k!==lastRec){lastRec=k;addDoc(collection(db,"ordini"),{t:Date.now(),u:who(),righe,note,dd}).catch(fail)}return righe}
+function mkPdf(righe,note,t,D0){
+  const D=Object.assign({},dd,D0||{}),ds=new Date(t).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}),dt=D.data||ds,de=D.dataev||dt,C=calc(righe,D);
+  const d=new window.jspdf.jsPDF(),L=10,R=200,TOP=100,BOT=232,X=[10,35,97,107,121,140,164,186,200];
+  d.setLineHeightFactor(1.25);d.setFont("helvetica","normal");d.setFontSize(8.5);
+  const rows=righe.map((r,i)=>{const l=d.splitTextToSize(String(r.d||""),X[2]-X[1]-2);return{r,l,t:C.ts[i],h:Math.max(l.length,1)*3.75+1.5}});
   const pages=[[]];let y=TOP+7;
   rows.forEach(x=>{if(y+x.h>BOT-1){pages.push([]);y=TOP+7}pages[pages.length-1].push(x);y+=x.h});
-  const ds=new Date(t).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"});
   const lab=(s,x,y)=>{d.setFont("courier","normal");d.setFontSize(5.5);d.setTextColor(90);d.text(s,x,y);d.setTextColor(0)};
-  const cell=(x,y,w,h,l,v,b)=>{d.setDrawColor(70);d.setLineWidth(.2);d.rect(x,y,w,h);lab(l,x+1,y+2.4);d.setFont("helvetica",b?"bold":"normal");d.setFontSize(9);d.text(String(v||""),x+1.5,y+h-1.4)};
+  const cell=(x,y,w,h,l,v,b)=>{d.rect(x,y,w,h);lab(l,x+1,y+2.2);d.setFont("helvetica",b?"bold":"normal");d.setFontSize(9);d.text(String(v==null?"":v),x+1.5,y+h-1.3)};
+  const fq=x=>{const v=num(x);return Number.isInteger(v)?String(v):String(v).replace(".",",")};
   pages.forEach((pg,pi)=>{
-    if(pi)d.addPage();
+    const last=pi===pages.length-1;if(pi)d.addPage();
     d.setTextColor(0);d.setDrawColor(70);d.setLineWidth(.2);
     if(LOGO)try{d.addImage(LOGO.s,"PNG",L,9,34,34*LOGO.h/LOGO.w)}catch(e){}
     d.setFont("helvetica","normal");d.setFontSize(8);DITTA.tag.forEach((s,i)=>d.text(s,47,13+i*4.2));
@@ -224,26 +280,36 @@ function mkPdf(righe,note,t,num){
     d.line(105,14,105,42);d.line(105,42,R,42);
     lab("Spett.le",108,17);d.setFont("helvetica","bold");d.setFontSize(10);d.text(DEST.n,108,23.5);d.text(DEST.v,108,32);d.text(DEST.c,108,38);d.text(DEST.p,R-1,38,{align:"right"});
     lab("LUOGO DI DESTINAZIONE",108,50);d.setFont("helvetica","bold");d.setFontSize(10);d.text("IDEM",108,56);
-    d.setFont("helvetica","normal");d.setFontSize(7);d.text("CONTRIBUTO AMBIENTALE CONAI ASSOLTO OVE DOVUTO",L,80);
-    d.setFont("helvetica","bold");d.setFontSize(11);d.text("Ordine",155,80);
-    d.rect(167,74.5,R-167,7);lab("Pagina",168,77.2);d.setFont("helvetica","normal");d.setFontSize(9);d.text((pi+1)+"/ "+pages.length,R-1.5,80.6,{align:"right"});
-    cell(10,82,28,9,"Codice cliente",DEST.cc);cell(38,82,42,9,"P IVA o Cod. fiscale",DEST.piva);cell(80,82,54,9,"Descrizione Pagamento",DEST.pag);cell(134,82,18,9,"Numero",num,1);cell(152,82,24,9,"Data",ds,1);cell(176,82,24,9,"Data evasione",ds,1);
-    cell(10,91,28,9,"Telefono fornitore",DEST.tel);cell(38,91,162,9,"Banca di Appoggio","");
-    cell(10,100,28,9,"Agente","");cell(38,100,46,9,"Riferimento Ordine","");cell(84,100,18,9,"Magazzino",DEST.mag);cell(102,100,20,9,"Valuta",DEST.val);cell(122,100,39,9,"Ns. Riferimento","");cell(161,100,39,9,"Vs. Riferimento","");
+    d.setFont("helvetica","normal");d.setFontSize(7);d.text("CONTRIBUTO AMBIENTALE CONAI ASSOLTO OVE DOVUTO",L,75.2);
+    d.setFont("helvetica","bold");d.setFontSize(11);d.text("Ordine",155,75.2);
+    d.rect(167,70.5,R-167,6.5);lab("Pagina",168,73.2);d.setFont("helvetica","normal");d.setFontSize(9);d.text((pi+1)+"/ "+pages.length,R-1.5,76,{align:"right"});
+    cell(10,77,28,7,"Codice cliente",D.cc);cell(38,77,42,7,"P IVA o Cod. fiscale",D.piva);cell(80,77,54,7,"Descrizione Pagamento",D.pag);cell(134,77,18,7,"Numero",D.num,1);cell(152,77,24,7,"Data",dt,1);cell(176,77,24,7,"Data evasione",de,1);
+    cell(10,84,28,7,"Telefono fornitore",D.tel);cell(38,84,162,7,"Banca di Appoggio",D.banca);
+    cell(10,91,28,7,"Agente",D.agente);cell(38,91,46,7,"Riferimento Ordine",D.rifordine);cell(84,91,18,7,"Magazzino",D.mag);cell(102,91,20,7,"Valuta",D.val);cell(122,91,39,7,"Ns. Riferimento",D.nsrif);cell(161,91,39,7,"Vs. Riferimento",D.vsrif);
     d.setFillColor(236,236,236);d.rect(L,TOP,R-L,6.5,"FD");
-    lab("Articolo",X[0]+1,TOP+4);lab("Descrizione",X[1]+1,TOP+4);lab("U.M.",X[2]+1,TOP+4);lab("Quantità",X[3]+1,TOP+4);
-    d.rect(L,TOP,R-L,BOT-TOP);[1,2,3].forEach(i=>d.line(X[i],TOP,X[i],BOT));
+    ["Articolo","Descrizione","U.M.","Quantità","Prezzo Un.","Sconto%","Totale","Cod.IVA"].forEach((s,i)=>lab(s,X[i]+1,TOP+4));
+    d.rect(L,TOP,R-L,BOT-TOP);for(let i=1;i<8;i++)d.line(X[i],TOP,X[i],BOT);
     let yy=TOP+7;
-    pg.forEach(x=>{d.setFont("helvetica","normal");d.setFontSize(9);d.text(String(x.r.c),X[0]+1.5,yy+3.6);d.text(x.l,X[1]+1.5,yy+3.6);d.text("N.",X[2]+2,yy+3.6);d.text(String(x.r.n),X[4]-2,yy+3.6,{align:"right"});yy+=x.h});
-    d.rect(L,266,R-L,21);lab("Annotazioni e variazioni",L+1,269);
-    if(pi===pages.length-1&&note&&note.trim()){d.setFont("helvetica","normal");d.setFontSize(9);d.text(d.splitTextToSize(note.trim(),R-L-4).slice(0,4),L+2,274)}
+    pg.forEach(x=>{const r=x.r,b=yy+3.6;d.setFont("helvetica","normal");d.setFontSize(8.5);
+      d.text(String(r.c),X[0]+1,b);d.text(x.l,X[1]+1,b);d.text(String(r.um||""),X[2]+1,b);d.text(fq(r.n),X[4]-1.5,b,{align:"right"});
+      if(x.t!==null){d.text(fmt(num(r.pr)),X[5]-1.5,b,{align:"right"});d.text(String(r.sc||""),X[5]+1,b);d.text(fmt(x.t),X[7]-1.5,b,{align:"right"})}
+      d.text(has(r.iva)?String(r.iva):"",X[8]-1.5,b,{align:"right"});yy+=x.h});
+    const bx=[[10,26,"Totale"],[36,20,"Sconti"],[56,28,"Sconti Pagamento"],[84,28,"Netto"],[112,26,"Spese Trasporto"],[138,24,"Altre Spese"],[162,18,"Bolli"],[180,20,"Omaggio"]];
+    const vals=[fmt(C.T),has(D.sconti)?D.sconti+"%":"",has(D.scpag)?D.scpag+"%":"",fmt(C.net),fmt(num(D.spesetr)),fmt(num(D.altresp)),fmt(num(D.bolli)),fmt(num(D.omaggio))];
+    bx.forEach((c,i)=>cell(c[0],234,c[1],8,c[2],last?vals[i]:""));
+    d.rect(150,244,50,5.5);lab("Totali",152,247.8);
+    [["Imponibile",C.imp],["Imposta",C.iv],["Documento",C.tot]].forEach((c,i)=>{const yb=249.5+i*5.5;d.rect(150,yb,50,5.5);lab(c[0],152,yb+3.6);d.setFont("helvetica",i==2?"bold":"normal");d.setFontSize(9);
+      if(last)d.text(fmt(c[1]),R-1.5,yb+4.2,{align:"right"});else if(i==2)d.text("Segue altra pag.",R-1.5,yb+4.2,{align:"right"})});
+    cell(10,267,100,7,"Trasporto a cura",D.trasp);cell(110,267,90,7,"Porto",D.porto);cell(10,274,190,7,"Vettore: Ditta, Residenza o Domicilio",D.vettore);
+    d.rect(10,281,190,11);lab("Annotazioni e variazioni",11,283.6);
+    if(last&&note&&note.trim()){d.setFont("helvetica","normal");d.setFontSize(8);d.text(d.splitTextToSize(note.trim(),186).slice(0,2),12,287.4)}
   });
   return d}
 const pname=t=>{const x=new Date(t),z=n=>String(n).padStart(2,"0");return "Ordine ricambi "+z(x.getDate())+"-"+z(x.getMonth()+1)+"-"+x.getFullYear()+".pdf"};
 const nopdf=()=>{if(window.jspdf)return false;toast("PDF non disponibile: serve la connessione la prima volta");return true};
-function pdfSave(r,n,t,num){if(nopdf())return;mkPdf(r,n,t,num).save(pname(t))}
-$("#pdf").onclick=()=>{if(nopdf())return;const r=rec();if(r)pdfSave(r,note,Date.now(),onum)};
-$("#shr").onclick=async()=>{if(nopdf())return;const r=rec();if(!r)return;const t=Date.now(),d=mkPdf(r,note,t,onum);
+function pdfSave(r,n,t,D){if(nopdf())return;mkPdf(r,n,t,D).save(pname(t))}
+$("#pdf").onclick=()=>{if(nopdf())return;const r=rec();if(r)pdfSave(r,note,Date.now(),dd)};
+$("#shr").onclick=async()=>{if(nopdf())return;const r=rec();if(!r)return;const t=Date.now(),d=mkPdf(r,note,t,dd);
   const f=new File([d.output("blob")],pname(t),{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Ordine ricambi BFT"})}catch(e){}}else d.save(pname(t))};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copiato")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copiato")}catch(x){toast("Copia non riuscita")}a.remove()}}
