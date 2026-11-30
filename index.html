@@ -25,6 +25,7 @@ main{padding:14px}.box{padding:40px 20px}
 .q button,.del{width:38px;height:38px;border-radius:12px;border:0;background:var(--bg);color:var(--tx);font-size:20px;font-weight:700;flex:none}
 .q .qi{width:62px;text-align:center;padding:8px 4px;font-weight:800;font-size:18px;border-radius:12px;box-shadow:none;border:1.5px solid var(--bd)}
 .del{color:var(--dg)}.edt{color:var(--ac);font-size:18px}.pdfb{width:auto;padding:0 14px;height:38px;border-radius:12px;border:0;background:var(--tint);color:var(--ac);font-weight:700}
+.pdfb.arm{background:var(--dg);color:#fff}
 .star{width:38px;height:38px;border:0;background:none;font-size:24px;color:var(--mu);flex:none}.star.f{color:#f5a524}
 .ol{flex-wrap:wrap}.f{flex-basis:100%;display:grid;grid-template-columns:1fr 1.3fr 1.5fr .9fr;gap:6px}
 .f label,.dg label{font-size:11px;color:var(--mu);display:block}
@@ -40,6 +41,9 @@ summary{font-weight:700;cursor:pointer}.g{display:grid;gap:10px;margin-top:12px}
 pre{white-space:pre-wrap;background:var(--card);border-radius:16px;padding:14px;font:14px/1.5 ui-monospace,monospace;box-shadow:var(--sh)}
 .mu{color:var(--mu);font-size:14px;text-align:center;padding:18px 0}
 #sb{display:flex;gap:8px}#sb input{flex:1;min-width:0}#fv{flex:none;width:50px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:24px}#fv.on{background:#f5a524}
+.seg{display:flex;background:rgba(255,255,255,.15);border-radius:12px;padding:3px;margin-bottom:10px}.seg button{flex:1;border:0;background:none;color:#fff;padding:8px;border-radius:10px;font:700 14px system-ui;opacity:.85}.seg button.on{background:#fff;color:#0a2a66;opacity:1}
+body[data-mode=p]{--ac:#0f9b6e;--tint:#e3f6ee}body[data-mode=p] header{background:linear-gradient(135deg,#0b4a3b,#0f9b6e);box-shadow:0 6px 18px rgba(11,74,59,.25)}body[data-mode=p] .seg button.on{color:#0b4a3b}
+@media (prefers-color-scheme:dark){body[data-mode=p]{--ac:#34d399;--tint:#0f2f27}}
 .lbl{font-weight:700;margin:14px 0 6px;display:block}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav div{display:flex;max-width:640px;margin:0 auto}
@@ -52,11 +56,12 @@ nav button span{display:block;font-size:22px;line-height:1.1}nav button.on{color
 <div id="setup" class="box" hidden><h1>Configurazione mancante</h1><p>Inserisci i dati di Firebase nella riga <code>FIREBASE_CONFIG</code> di index.html.</p></div>
 <div id="login" class="box" hidden><div class="brand"><img src="icon-192.png" alt=""><div><h1 style="color:var(--tx)">Magazzino BFT</h1><small class="mu" style="padding:0">Accedi per continuare</small></div></div><div class="g"><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><button class="btn" id="go">Entra</button><div id="err" class="mu"></div></div>
 <div id="app" hidden>
-<header><div class="brand"><img src="icon-192.png" alt=""><div><h1>Magazzino BFT</h1><small>Ricambi e ordini</small></div></div>
+<header><div class="brand"><img src="icon-192.png" alt=""><div><h1>Magazzino BFT</h1><small id="sub">Ordini ricambi</small></div></div>
+<div class="seg"><button id="mr" class="on">Ricambi</button><button id="mp">Prodotti</button></div>
 <div id="sb"><input id="q" type="search" placeholder="Cerca codice o descrizione…" autocomplete="off"><button id="fv" title="Solo preferiti">☆</button></div></header>
 <main>
 <section id="cat">
-<details id="gp"><summary>Gestisci ricambi</summary><div class="g">
+<details id="gp"><summary id="gps">Gestisci ricambi</summary><div class="g">
 <input id="who" placeholder="Il tuo nome (appare nello storico ordini)">
 <input id="nc" placeholder="Codice"><input id="nd" placeholder="Descrizione">
 <input id="np" inputmode="decimal" placeholder="Prezzo listino (es. 80,99)">
@@ -112,12 +117,16 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 function start(){
 const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+let mode=ld("bft_mode","r")==="p"?"p":"r";
+const names=m=>m==="p"?{cat:"catalogo_prodotti",sel:"daordinare_prodotti",cfg:"ordine_prodotti",ord:"ordini_prodotti"}:{cat:"catalogo",sel:"daordinare",cfg:"ordine",ord:"ordini"};
+let K=names(mode);const itm=()=>mode==="p"?"prodotti":"ricambi";
 /* Dati fissi del documento: modificali qui se cambiano */
 const DITTA={tag:["SISTEMI DI APERTURA AUTOMATICI","RIVENDITA AUTORIZZATA BFT","IMPIANTI DI SICUREZZA SICURIT","PORTONI SEZIONALI BREDA"],nome:"Di Fares & C. s.r.l.",righe:["Via I° Maggio, 12-14-16","63076 MONTEPRANDONE AP","Tel: 0735701145 Fax: 0735704371","e-mail: info@effebiautomazioni.it","URL: www.effebiautomazioni.it","C.C.I.A.A. AP R.E.A. n. 105647","C.F./P.IVA/Registro imprese AP: 00988590444","Capitale Sociale € 20.000,00 i.v."],iban:"IBAN: IT 95W0847469572000000001604"};
 const DEST={n:"B.F.T. SPA",v:"VIA LAGO DI VICO, 44",c:"36015 SCHIO",p:"VI"};
 const DDF=[["cc","Codice cliente","F00022"],["piva","P.IVA / Cod. fiscale","IT-00867710246"],["pag","Descrizione pagamento","Ri.b 90/120gg fm +10"],["num","Numero",""],["data","Data (vuota = oggi)",""],["dataev","Data evasione",""],["tel","Telefono fornitore","0445-696511"],["banca","Banca di appoggio",""],["agente","Agente",""],["rifordine","Riferimento ordine",""],["mag","Magazzino","MC"],["val","Valuta","EURO"],["nsrif","Ns. riferimento",""],["vsrif","Vs. riferimento",""],["scdef","Sconto predefinito righe","" ],["umdef","U.M. predefinita","N."],["ivadef","IVA predefinita %","22"],["sconti","Sconti % sul totale",""],["scpag","Sconti pagamento %",""],["spesetr","Spese trasporto",""],["altresp","Altre spese",""],["bolli","Bolli",""],["omaggio","Omaggio",""],["trasp","Trasporto a cura",""],["porto","Porto",""],["vettore","Vettore",""]];
-const dd=Object.assign(Object.fromEntries(DDF.map(f=>[f[0],f[2]])),ld("bft_dd",{}));
-$("#ddg").innerHTML=DDF.map(f=>`<label>${f[1]}<input data-k="${f[0]}" value="${esc(dd[f[0]])}"></label>`).join("");
+const dd={};const ddKey=()=>mode==="p"?"bft_dd_p":"bft_dd";
+function loadDD(){Object.keys(dd).forEach(k=>delete dd[k]);Object.assign(dd,Object.fromEntries(DDF.map(f=>[f[0],f[2]])),ld(ddKey(),{}));$("#ddg").innerHTML=DDF.map(f=>`<label>${f[1]}<input data-k="${f[0]}" value="${esc(dd[f[0]])}"></label>`).join("")}
+loadDD();
 let LOGO=null;fetch("logo.png").then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>{const im=new Image();im.onload=()=>{LOGO={s:f.result,w:im.naturalWidth,h:im.naturalHeight}};im.src=f.result};f.readAsDataURL(b)}).catch(()=>{});
 
 /*H*/
@@ -132,22 +141,25 @@ function calc(rs,D){let T=0,w=0;const ts=rs.map(r=>{if(!has(r.pr))return null;co
 
 const NCH=8,hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const idOf=c=>c.trim().toUpperCase().replace(/\//g,"_");
-const cref=id=>doc(db,"catalogo","c"+(hash(id)%NCH));
-let parts=[],byId=new Map(),sel={},ov={},note="",contacts=[],dest=ld("bft_dest",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null;
+const cref=id=>doc(db,K.cat,"c"+(hash(id)%NCH));
+let parts=[],byId=new Map(),sel={},ov={},note="",contacts=[],dest=ld("bft_dest",""),edit=false,favOnly=false,cur="cat",ords=[],lastRec="",un=[],uO=null,armed=null,armT=0;
 const MAX=80,cmpC=(a,b)=>a.c.localeCompare(b.c,"it",{numeric:true});
 const fail=e=>toast("Errore: "+(e.code||e.message));
 const who=()=>$("#who").value.trim()||(auth.currentUser&&auth.currentUser.email)||"?";
 $("#who").value=ld("bft_nome","");$("#who").oninput=e=>{try{localStorage.setItem("bft_nome",JSON.stringify(e.target.value))}catch(x){}};
 
+let unD=[],unC=null;
+function subData(){unD.forEach(f=>f());unD=[];if(uO){uO();uO=null}parts=[];byId=new Map();sel={};ov={};note="";ords=[];lastRec="";
+  unD=[
+    onSnapshot(collection(db,K.cat),s=>{parts=[];s.docs.forEach(d=>{const it=d.data().items||{};for(const id in it)parts.push({id,...it[id]})});
+      parts.sort((a,b)=>(b.s?1:0)-(a.s?1:0)||cmpC(a,b));byId=new Map(parts.map(p=>[p.id,p]));renderCat();if(cur==="ord")renderOrd()},fail),
+    onSnapshot(collection(db,K.sel),s=>{sel={};ov={};s.docs.forEach(d=>{const x=d.data();sel[d.id]=x.n;ov[d.id]=x});renderCat();if(cur==="ord")renderOrd()},fail),
+    onSnapshot(doc(db,"config",K.cfg),s=>{const n=(s.data()||{}).note||"";if(n!==note){note=n;if(document.activeElement!==$("#note"))$("#note").value=n;if(cur==="ord")$("#prev").textContent=msg()}},fail)];
+  if(cur==="reg")subOrd()}
 onAuthStateChanged(auth,u=>{
   $("#login").hidden=!!u;$("#app").hidden=!u;
-  if(u&&!un.length)un=[
-    onSnapshot(collection(db,"catalogo"),s=>{parts=[];s.docs.forEach(d=>{const it=d.data().items||{};for(const id in it)parts.push({id,...it[id]})});
-      parts.sort((a,b)=>(b.s?1:0)-(a.s?1:0)||cmpC(a,b));byId=new Map(parts.map(p=>[p.id,p]));renderCat();if(cur==="ord")renderOrd()},fail),
-    onSnapshot(collection(db,"daordinare"),s=>{sel={};ov={};s.docs.forEach(d=>{const x=d.data();sel[d.id]=x.n;ov[d.id]=x});renderCat();if(cur==="ord")renderOrd()},fail),
-    onSnapshot(doc(db,"config","ordine"),s=>{const n=(s.data()||{}).note||"";if(n!==note){note=n;if(document.activeElement!==$("#note"))$("#note").value=n;if(cur==="ord")$("#prev").textContent=msg()}},fail),
-    onSnapshot(collection(db,"contatti"),s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","it"));renderDest()},fail)];
-  if(!u&&un.length){un.forEach(f=>f());un=[];if(uO){uO();uO=null}}
+  if(u&&!unC){unC=onSnapshot(collection(db,"contatti"),s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","it"));renderDest()},fail);subData()}
+  if(!u&&unC){unC();unC=null;unD.forEach(f=>f());unD=[];if(uO){uO();uO=null}}
 });
 $("#go").onclick=async()=>{$("#err").textContent="";try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#err").textContent="Accesso non riuscito ("+e.code+")"}};
 $("#out").onclick=()=>signOut(auth);
@@ -162,14 +174,14 @@ function renderCat(){
   let r=parts.filter(p=>{if(!w.length)return !!p.s;if(favOnly&&!p.s)return false;const h=(p.c+" "+(p.d||"")).toLowerCase();return w.every(x=>h.includes(x))});
   const tot=r.length;r=r.slice(0,MAX);
   let h=r.map(p=>{const on=sel[p.id]!=null;return `<label class="row${on?" on":""}"><input type="checkbox" data-c="${esc(p.id)}" ${on?"checked":""}><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}${has(p.pr)?" · € "+fmt(p.pr):""}</span></div><button class="star${p.s?" f":""}" data-s="${esc(p.id)}">${p.s?"★":"☆"}</button>${edit?`<button class="del edt" data-e="${esc(p.id)}">✎</button><button class="del" data-x="${esc(p.id)}">✕</button>`:""}</label>`}).join("");
-  if(!r.length)h=`<div class="mu">${!parts.length?"Elenco vuoto: importa il listino da “Gestisci ricambi”.":w.length?"Nessun risultato.":"Scrivi un codice o una descrizione per cercare tra i "+parts.length+" ricambi.<br>Con la ★ fissi qui i ricambi che usi più spesso."}</div>`;
+  if(!r.length)h=`<div class="mu">${!parts.length?"Elenco vuoto: importa il listino da “Gestisci "+itm()+"”.":w.length?"Nessun risultato.":"Scrivi un codice o una descrizione per cercare tra i "+parts.length+" "+itm()+".<br>Con la ★ fissi qui quelli che usi più spesso."}</div>`;
   else if(tot>MAX)h+=`<div class="mu">Mostrati i primi ${MAX} di ${tot}: scrivi di più per restringere.</div>`;
   const tq=$("#q").value.trim();if(tq)h+=`<button class="btn sec" data-add="1">＋ Aggiungi “${esc(tq)}” all’ordine</button>`;
   $("#list").innerHTML=h;count();
 }
 function msg(){
   const l=items().map(p=>"• "+sel[p.id]+" x "+p.c+(p.d?" – "+p.d:""));
-  return "*Ordine ricambi BFT* ("+new Date().toLocaleDateString("it-IT")+")\n\n"+l.join("\n")+(note.trim()?"\n\nNote: "+note.trim():"");
+  return "*Ordine "+itm()+" BFT* ("+new Date().toLocaleDateString("it-IT")+")\n\n"+l.join("\n")+(note.trim()?"\n\nNote: "+note.trim():"");
 }
 function renderSum(){
   const rs=lines(),C=calc(rs,dd),e=$("#sum");
@@ -181,16 +193,21 @@ function renderOrd(){
   const it=items();
   $("#olist").innerHTML=it.length?it.map(p=>{const e=eff(p,p.id),t=has(e.pr)?Math.round(num(sel[p.id])*num(e.pr)*disc(e.sc)*100)/100:null,I=esc(p.id);
     return `<div class="row ol"><div class="t"><b>${esc(p.c)}</b><span>${esc(p.d||"")}</span></div><div class="q"><button data-m="${I}">−</button><input class="qi" type="number" inputmode="decimal" min="0" step="any" data-n="${I}" value="${sel[p.id]}"><button data-p="${I}">+</button></div>
-<div class="f"><label>U.M.<input data-f="um" data-i="${I}" value="${esc(e.um)}"></label><label>Prezzo €<input data-f="pr" data-i="${I}" inputmode="decimal" value="${has(e.pr)?esc(String(e.pr).replace(".",",")):""}"></label><label>Sconto %<input data-f="sc" data-i="${I}" value="${esc(e.sc)}"></label><label>IVA %<input data-f="iva" data-i="${I}" inputmode="numeric" value="${esc(e.iva)}"></label></div>${t!==null?`<div class="lt">€ ${fmt(t)}</div>`:""}</div>`}).join(""):`<div class="mu">Nessun ricambio da ordinare.<br>Spunta i ricambi dal magazzino.</div>`;
+<div class="f"><label>U.M.<input data-f="um" data-i="${I}" value="${esc(e.um)}"></label><label>Prezzo €<input data-f="pr" data-i="${I}" inputmode="decimal" value="${has(e.pr)?esc(String(e.pr).replace(".",",")):""}"></label><label>Sconto %<input data-f="sc" data-i="${I}" value="${esc(e.sc)}"></label><label>IVA %<input data-f="iva" data-i="${I}" inputmode="numeric" value="${esc(e.iva)}"></label></div>${t!==null?`<div class="lt">€ ${fmt(t)}</div>`:""}</div>`}).join(""):`<div class="mu">Nessun articolo da ordinare.<br>Spunta gli articoli dal magazzino.</div>`;
   $("#prev").textContent=it.length?msg():"";
   ["#prev","#wa","#pdf","#shr","#cp","#clr"].forEach(s=>$(s).hidden=!it.length);
   renderSum();renderDest();if(document.activeElement!==$("#note"))$("#note").value=note;count();
 }
 const fd=t=>new Date(t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 function renderReg(){
-  $("#rlist").innerHTML=ords.length?ords.map((o,i)=>`<div class="row"><div class="t"><b>${fd(o.t)} · ${esc(o.u)}</b><span>${o.righe.length} ricambi: ${esc(o.righe.slice(0,3).map(r=>r.n+"x "+r.c).join(", "))}${o.righe.length>3?"…":""}</span></div><button class="pdfb" data-o="${i}">PDF</button></div>`).join(""):`<div class="mu">Nessun ordine salvato.<br>Compare qui quando invii o salvi un ordine.</div>`;
+  $("#rlist").innerHTML=ords.length?ords.map((o,i)=>`<div class="row"><div class="t"><b>${fd(o.t)} · ${esc(o.u)}</b><span>${o.righe.length} articoli: ${esc(o.righe.slice(0,3).map(r=>r.n+"x "+r.c).join(", "))}${o.righe.length>3?"…":""}</span></div><button class="pdfb" data-o="${i}">PDF</button><button class="${armed===o.id?"pdfb arm":"del"}" data-od="${esc(o.id)}">${armed===o.id?"Elimina?":"✕"}</button></div>`).join(""):`<div class="mu">Nessun ordine salvato.<br>Compare qui quando invii o salvi un ordine.</div>`;
 }
-function subOrd(){if(uO)return;uO=onSnapshot(query(collection(db,"ordini"),orderBy("t","desc"),limit(50)),s=>{ords=s.docs.map(d=>d.data());if(cur==="reg")renderReg()},fail)}
+function subOrd(){if(uO)return;uO=onSnapshot(query(collection(db,K.ord),orderBy("t","desc"),limit(50)),s=>{ords=s.docs.map(d=>({...d.data(),id:d.id}));if(cur==="reg")renderReg()},fail)}
+function applyMode(){document.body.dataset.mode=mode;$("#mr").classList.toggle("on",mode==="r");$("#mp").classList.toggle("on",mode==="p");
+  $("#sub").textContent="Ordini "+itm();$("#gps").textContent="Gestisci "+itm();$("#add").textContent="Aggiungi / aggiorna "+(mode==="p"?"prodotto":"ricambio");
+  document.querySelector('meta[name=theme-color]').content=mode==="p"?"#0b4a3b":"#0a2a66";document.title="Magazzino BFT · "+itm()}
+function setMode(m){if(m===mode)return;mode=m;try{localStorage.setItem("bft_mode",JSON.stringify(m))}catch(e){}K=names(m);loadDD();applyMode();subData();$("#q").value="";show(cur)}
+$("#mr").onclick=()=>setMode("r");$("#mp").onclick=()=>setMode("p");applyMode();
 function show(t){cur=t;$("#cat").hidden=t!=="cat";$("#ord").hidden=t!=="ord";$("#reg").hidden=t!=="reg";$("#sb").hidden=t!=="cat";
   Object.entries({cat:"tc",ord:"to",reg:"tr"}).forEach(([k,v])=>$("#"+v).classList.toggle("on",k===t));
   if(t==="reg")subOrd();t==="cat"?renderCat():t==="ord"?renderOrd():renderReg();scrollTo(0,0)}
@@ -203,16 +220,16 @@ function putMany(rows){const by={};let n=0;
     ["d","um","sc","iva"].forEach(k=>{const v=String(r[k]==null?"":r[k]).replace(/\u00a0/g," ").trim();if(v)o[k]=v});
     if(has(r.pr)&&String(r.pr).trim()!==""&&!isNaN(num(r.pr)))o.pr=num(r.pr);
     (by[hash(id)%NCH]=by[hash(id)%NCH]||{})[id]=o;n++});
-  const b=writeBatch(db);Object.entries(by).forEach(([k,items])=>b.set(doc(db,"catalogo","c"+k),{items},{merge:true}));
+  const b=writeBatch(db);Object.entries(by).forEach(([k,items])=>b.set(doc(db,K.cat,"c"+k),{items},{merge:true}));
   if(n)b.commit().catch(fail);return n}
 const setPart=(id,o)=>setDoc(cref(id),{items:{[id]:o}},{merge:true}).catch(fail);
 const delPart=id=>setDoc(cref(id),{items:{[id]:deleteField()}},{merge:true}).catch(fail);
-const setN=(id,n)=>(n<=0?deleteDoc(doc(db,"daordinare",id)):setDoc(doc(db,"daordinare",id),{n},{merge:true})).catch(fail);
-const setF=(id,f,v)=>setDoc(doc(db,"daordinare",id),{[f]:v},{merge:true}).catch(fail);
-function clearSel(){const ids=Object.keys(sel);for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(k=>b.delete(doc(db,"daordinare",k)));b.commit().catch(fail)}}
+const setN=(id,n)=>(n<=0?deleteDoc(doc(db,K.sel,id)):setDoc(doc(db,K.sel,id),{n},{merge:true})).catch(fail);
+const setF=(id,f,v)=>setDoc(doc(db,K.sel,id),{[f]:v},{merge:true}).catch(fail);
+function clearSel(){const ids=Object.keys(sel);for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(k=>b.delete(doc(db,K.sel,k)));b.commit().catch(fail)}}
 
 $("#list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.x){e.preventDefault();delPart(b.dataset.x);deleteDoc(doc(db,"daordinare",b.dataset.x)).catch(fail);toast("Eliminato")}
+  if(b.dataset.x){e.preventDefault();delPart(b.dataset.x);deleteDoc(doc(db,K.sel,b.dataset.x)).catch(fail);toast("Eliminato")}
   else if(b.dataset.s){e.preventDefault();const p=byId.get(b.dataset.s);if(p)setPart(p.id,{s:!p.s})}
   else if(b.dataset.e){e.preventDefault();const p=byId.get(b.dataset.e);if(!p)return;$("#nc").value=p.c;$("#nd").value=p.d||"";$("#np").value=has(p.pr)?String(p.pr).replace(".",","):"";$("#nu").value=p.um||"";$("#ns").value=p.sc||"";$("#ni").value=p.iva||"";$("#gp").open=true;scrollTo(0,0)}
   else if(b.dataset.add){const c=$("#q").value.trim();if(!c)return;const d=prompt("Descrizione per "+c+" (facoltativa)","");if(d===null)return;putMany([{c,d}]);setN(idOf(c),1);$("#q").value="";toast("Aggiunto all’ordine")}});
@@ -223,11 +240,14 @@ $("#olist").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")e.targe
 $("#olist").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.n){const v=num(t.value);if(!t.value.trim()){t.value=sel[t.dataset.n];return}setN(t.dataset.n,v)}
   else if(t.dataset.f){const id=t.dataset.i;setF(id,t.dataset.f,t.dataset.f==="pr"?String(t.value).replace(",","."):t.value.trim());setTimeout(()=>{if(cur==="ord")renderOrd()},300)}});
-$("#ddg").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;dd[k]=e.target.value;try{localStorage.setItem("bft_dd",JSON.stringify(dd))}catch(x){}renderSum()});
+$("#ddg").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;dd[k]=e.target.value;try{localStorage.setItem(ddKey(),JSON.stringify(dd))}catch(x){}renderSum()});
+$("#rlist").addEventListener("click",e=>{const b=e.target.closest("button[data-od]");if(!b)return;const id=b.dataset.od;
+  if(armed!==id){armed=id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderReg()},3000);renderReg();return}
+  clearTimeout(armT);armed=null;lastRec="";deleteDoc(doc(db,K.ord,id)).catch(fail);toast("Ordine eliminato")});
 $("#rlist").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;const o=ords[+b.dataset.o];if(o)pdfSave(o.righe,o.note,o.t,o.dd)});
 
 function parseText(t){return t.split(/\r?\n/).map(r=>{r=r.trim();if(!r)return null;let a=r.split(/[;\t|]/);if(a.length<2)a=r.split(",");if(a.length<2){const m=r.match(/^(\S+)\s*[-–:]?\s*(.*)$/);a=m?[m[1],m[2]]:[r,""]}a=a.map(x=>x.replace(/"/g,""));return{c:a[0],d:a[1],pr:a[2],um:a[3],sc:a[4],iva:a[5]}}).filter(Boolean)}
-const done=n=>{$("#gp").open=false;$("#q").value="";toast(n+" ricambi importati/aggiornati")};
+const done=n=>{$("#gp").open=false;$("#q").value="";toast(n+" articoli importati/aggiornati")};
 $("#add").onclick=()=>{const c=$("#nc").value;if(!c.trim()){toast("Inserisci il codice");return}putMany([{c,d:$("#nd").value,pr:$("#np").value,um:$("#nu").value,sc:$("#ns").value,iva:$("#ni").value}]);["#nc","#nd","#np","#nu","#ns","#ni"].forEach(s=>$(s).value="");toast("Salvato")};
 $("#doimp").onclick=()=>{const t=$("#imp").value;if(!t.trim()){toast("Prima incolla le righe");return}const n=putMany(parseText(t));$("#imp").value="";done(n)};
 $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";const r=new FileReader();
@@ -242,7 +262,7 @@ $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";c
   else{r.onload=()=>done(putMany(parseText(String(r.result))));r.readAsText(f)}};
 $("#ed").onclick=()=>{edit=!edit;$("#ed").textContent="Modalità modifica/elimina: "+(edit?"accesa":"spenta");renderCat()};
 let ck=0;$("#clrall").onclick=()=>{if(!ck){ck=1;$("#clrall").textContent="Tocca ancora per svuotare tutto";setTimeout(()=>{ck=0;$("#clrall").textContent="Svuota tutto l’elenco"},4000);return}
-  ck=0;$("#clrall").textContent="Svuota tutto l’elenco";for(let k=0;k<NCH;k++)deleteDoc(doc(db,"catalogo","c"+k)).catch(fail);clearSel();toast("Elenco svuotato")};
+  ck=0;$("#clrall").textContent="Svuota tutto l’elenco";for(let k=0;k<NCH;k++)deleteDoc(doc(db,K.cat,"c"+k)).catch(fail);clearSel();toast("Elenco svuotato")};
 
 function tel(){const c=contacts.find(x=>x.id===dest);if(!c)return"";let n=String(c.tel).replace(/\D/g,"").replace(/^00/,"");if(n.length===10&&n[0]==="3")n="39"+n;return n}
 function renderDest(){
@@ -258,7 +278,7 @@ $("#cadd").onclick=()=>{const nome=$("#cn").value.trim(),t=$("#ct").value.trim()
 $("#clist").addEventListener("click",e=>{const b=e.target.closest("button[data-ct]");if(!b)return;deleteDoc(doc(db,"contatti",b.dataset.ct)).catch(fail);if(dest===b.dataset.ct)dest="";toast("Contatto eliminato")});
 
 function rec(){const righe=lines();if(!righe.length)return null;const k=JSON.stringify([righe,note,dd]);
-  if(k!==lastRec){lastRec=k;addDoc(collection(db,"ordini"),{t:Date.now(),u:who(),righe,note,dd}).catch(fail)}return righe}
+  if(k!==lastRec){lastRec=k;addDoc(collection(db,K.ord),{t:Date.now(),u:who(),righe,note,dd}).catch(fail)}return righe}
 function mkPdf(righe,note,t,D0){
   const D=Object.assign({},dd,D0||{}),ds=new Date(t).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}),dt=D.data||ds,de=D.dataev||dt,C=calc(righe,D);
   const d=new window.jspdf.jsPDF(),L=10,R=200,TOP=100,BOT=232,X=[10,35,97,107,121,140,164,186,200];
@@ -305,15 +325,15 @@ function mkPdf(righe,note,t,D0){
     if(last&&note&&note.trim()){d.setFont("helvetica","normal");d.setFontSize(8);d.text(d.splitTextToSize(note.trim(),186).slice(0,2),12,287.4)}
   });
   return d}
-const pname=t=>{const x=new Date(t),z=n=>String(n).padStart(2,"0");return "Ordine ricambi "+z(x.getDate())+"-"+z(x.getMonth()+1)+"-"+x.getFullYear()+".pdf"};
+const pname=t=>{const x=new Date(t),z=n=>String(n).padStart(2,"0");return "Ordine "+itm()+" "+z(x.getDate())+"-"+z(x.getMonth()+1)+"-"+x.getFullYear()+".pdf"};
 const nopdf=()=>{if(window.jspdf)return false;toast("PDF non disponibile: serve la connessione la prima volta");return true};
 function pdfSave(r,n,t,D){if(nopdf())return;mkPdf(r,n,t,D).save(pname(t))}
 $("#pdf").onclick=()=>{if(nopdf())return;const r=rec();if(r)pdfSave(r,note,Date.now(),dd)};
 $("#shr").onclick=async()=>{if(nopdf())return;const r=rec();if(!r)return;const t=Date.now(),d=mkPdf(r,note,t,dd);
   const f=new File([d.output("blob")],pname(t),{type:"application/pdf"});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Ordine ricambi BFT"})}catch(e){}}else d.save(pname(t))};
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Ordine "+itm()+" BFT"})}catch(e){}}else d.save(pname(t))};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copiato")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copiato")}catch(x){toast("Copia non riuscita")}a.remove()}}
-let nt=0;$("#note").oninput=e=>{note=e.target.value;$("#prev").textContent=msg();clearTimeout(nt);nt=setTimeout(()=>setDoc(doc(db,"config","ordine"),{note},{merge:true}).catch(fail),600)};
+let nt=0;$("#note").oninput=e=>{note=e.target.value;$("#prev").textContent=msg();clearTimeout(nt);nt=setTimeout(()=>setDoc(doc(db,"config",K.cfg),{note},{merge:true}).catch(fail),600)};
 $("#cp").onclick=()=>copy(msg());
 $("#wa").onclick=()=>{rec();const a=document.createElement("a");a.href="https://wa.me/"+tel()+"?text="+encodeURIComponent(msg());a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
 $("#clr").onclick=()=>{clearSel();toast("Spunte tolte")};
